@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>trendZ. | SaaS Accounting for Perfume & Jewelry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Use the official unpkg production build for Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+
+        .top-panel-bg {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 1px solid #334155;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .sidebar {
+            background-color: #1e293b;
+            border-right: 1px solid #334155;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .nav-item {
+            transition: all 0.2s;
+            border-radius: 8px;
+            margin: 4px 12px;
+            padding: 10px 16px;
+        }
+
+        .nav-item:hover {
+            background-color: #334155;
+            color: #ef4444;
+        }
+
+        .nav-item.active {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .card { padding: 20px; }
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+
+        .logo-text { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.5px; }
+        @media (min-width: 640px) { .logo-text { font-size: 1.5rem; } }
+        .logo-z { color: #ef4444; }
+
+        .modal-overlay {
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+        }
+
+        .tag-btn {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            border: 1px solid #475569;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        @media (min-width: 640px) {
+            .tag-btn { font-size: 0.875rem; padding: 8px 16px; }
+        }
+        .tag-btn.active {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: white;
+        }
+
+        .bank-card:hover {
+            transform: translateY(-5px);
+            border-color: #ef4444;
+        }
+
+        /* Mobile Sidebar Toggle */
+        #sidebar-overlay {
+            display: none;
+        }
+        #sidebar-overlay.active {
+            display: block;
+        }
+        @media (max-width: 1023px) {
+            .sidebar {
+                position: fixed;
+                top: 64px;
+                left: 0;
+                bottom: 0;
+                z-index: 40;
+                width: 280px;
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Navigation Panel -->
+    <header class="h-16 top-panel-bg flex items-center justify-between px-4 lg:px-6 shrink-0 z-50">
+        <div class="flex items-center space-x-3 lg:space-x-4">
+            <!-- Mobile Menu Toggle -->
+            <button onclick="toggleSidebar()" class="lg:hidden p-2 text-slate-300 hover:text-white">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+            
+            <div class="logo-text">trend<span class="logo-z">Z.</span></div>
+            <div class="hidden sm:block h-6 w-px bg-slate-700"></div>
+            <div class="hidden sm:block text-[10px] lg:text-xs text-slate-400">
+                <p class="font-semibold text-slate-300">Perfume & Jewelry Management</p>
+                <p>Owner: Mr. Yousaf Raza Bukhari</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-2 lg:space-x-4">
+            <button class="bg-slate-800 p-2 rounded-full hover:bg-slate-700">
+                <i data-lucide="bell" class="w-4 h-4 lg:w-5 lg:h-5 text-slate-300"></i>
+            </button>
+            <div class="flex items-center space-x-2 lg:space-x-3 bg-slate-800 py-1 px-2 lg:py-1.5 lg:px-3 rounded-lg border border-slate-700">
+                <div class="w-6 h-6 lg:w-8 lg:h-8 bg-red-500 rounded-full flex items-center justify-center font-bold text-xs lg:text-base">YB</div>
+                <span class="hidden md:inline text-xs lg:text-sm font-medium">Yousaf Raza</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 lg:hidden"></div>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Left Sidebar Menu -->
+        <aside id="main-sidebar" class="sidebar flex flex-col py-4 shrink-0">
+            <nav class="flex-1 overflow-y-auto custom-scroll">
+                <div class="px-6 mb-2 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Main Menu</div>
+                <a href="#" onclick="showSection('dashboard')" id="nav-dashboard" class="nav-item active flex items-center space-x-3 text-slate-300">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" onclick="showSection('data-entry')" id="nav-data-entry" class="nav-item flex items-center space-x-3 text-slate-300">
+                    <i data-lucide="database" class="w-5 h-5"></i>
+                    <span>Data Comprehensive</span>
+                </a>
+                <a href="#" class="nav-item flex items-center space-x-3 text-slate-300">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span>Inventory (Jewelry)</span>
+                </a>
+                <a href="#" class="nav-item flex items-center space-x-3 text-slate-300">
+                    <i data-lucide="droplets" class="w-5 h-5"></i>
+                    <span>Perfume Batching</span>
+                </a>
+                
+                <div class="px-6 mt-6 mb-2 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Reports</div>
+                <a href="#" class="nav-item flex items-center space-x-3 text-slate-300">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span>Profit & Loss</span>
+                </a>
+                <a href="#" class="nav-item flex items-center space-x-3 text-slate-300">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    <span>Sales Analytics</span>
+                </a>
+            </nav>
+            <div class="px-6 pt-4 border-t border-slate-700">
+                <div class="sm:hidden text-[10px] text-slate-500 mb-4">
+                    <p>Owner: Mr. Yousaf Raza Bukhari</p>
+                </div>
+                <button class="flex items-center space-x-3 text-slate-400 hover:text-white w-full pb-4">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Right Panel (Content) -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 custom-scroll bg-[#0f172a]">
+            
+            <!-- Dashboard Section (Default) -->
+            <div id="section-dashboard" class="space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+                    <div>
+                        <h1 class="text-xl lg:text-2xl font-bold">Executive Overview</h1>
+                        <p class="text-sm text-slate-400">Welcome, Mr. Bukhari. Here is your business status.</p>
+                    </div>
+                    <div class="bg-slate-800 px-3 py-1.5 rounded-lg text-xs border border-slate-700 whitespace-nowrap">
+                        Date: <span id="current-date"></span>
+                    </div>
+                </div>
+
+                <!-- KPIs -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+                    <div class="card flex items-center space-x-3 lg:space-x-4">
+                        <div class="p-2 lg:p-3 bg-emerald-500/10 rounded-lg text-emerald-500"><i data-lucide="dollar-sign" class="w-4 h-4 lg:w-6 lg:h-6"></i></div>
+                        <div>
+                            <p class="text-[10px] lg:text-xs text-slate-400">Total Sales</p>
+                            <p class="text-base lg:text-xl font-bold">₨ 1.2M</p>
+                        </div>
+                    </div>
+                    <div class="card flex items-center space-x-3 lg:space-x-4">
+                        <div class="p-2 lg:p-3 bg-red-500/10 rounded-lg text-red-500"><i data-lucide="arrow-down-right" class="w-4 h-4 lg:w-6 lg:h-6"></i></div>
+                        <div>
+                            <p class="text-[10px] lg:text-xs text-slate-400">Expenses</p>
+                            <p class="text-base lg:text-xl font-bold">₨ 450K</p>
+                        </div>
+                    </div>
+                    <div class="card flex items-center space-x-3 lg:space-x-4">
+                        <div class="p-2 lg:p-3 bg-blue-500/10 rounded-lg text-blue-500"><i data-lucide="gem" class="w-4 h-4 lg:w-6 lg:h-6"></i></div>
+                        <div>
+                            <p class="text-[10px] lg:text-xs text-slate-400">Stock</p>
+                            <p class="text-base lg:text-xl font-bold">842 U</p>
+                        </div>
+                    </div>
+                    <div class="card flex items-center space-x-3 lg:space-x-4">
+                        <div class="p-2 lg:p-3 bg-purple-500/10 rounded-lg text-purple-500"><i data-lucide="users" class="w-4 h-4 lg:w-6 lg:h-6"></i></div>
+                        <div>
+                            <p class="text-[10px] lg:text-xs text-slate-400">Customers</p>
+                            <p class="text-base lg:text-xl font-bold">1.2K</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphs -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+                    <div class="card">
+                        <h3 class="text-sm font-semibold mb-4 flex items-center"><i data-lucide="bar-chart-3" class="w-4 h-4 mr-2"></i> Monthly Performance</h3>
+                        <div class="h-[200px] lg:h-[250px] relative">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-sm font-semibold mb-4 flex items-center"><i data-lucide="pie-chart" class="w-4 h-4 mr-2"></i> Sales Mix</h3>
+                        <div class="h-[200px] lg:h-[250px] relative">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Comprehensive Section -->
+            <div id="section-data-entry" class="hidden space-y-6">
+                <div>
+                    <h1 class="text-xl lg:text-2xl font-bold">Data Management</h1>
+                    <p class="text-sm text-slate-400">Unified entry portal for all business entities.</p>
+                </div>
+
+                <!-- Tag Switcher - Responsive Scrolling -->
+                <div class="flex space-x-2 border-b border-slate-700 pb-2 overflow-x-auto no-scrollbar scroll-smooth">
+                    <button onclick="switchTag('customers')" id="tag-customers" class="tag-btn active">Customers</button>
+                    <button onclick="switchTag('suppliers')" id="tag-suppliers" class="tag-btn">Suppliers</button>
+                    <button onclick="switchTag('banks')" id="tag-banks" class="tag-btn">Banks</button>
+                    <button onclick="switchTag('payroll')" id="tag-payroll" class="tag-btn">Payroll</button>
+                    <button onclick="switchTag('expenses')" id="tag-expenses" class="tag-btn">Expenses</button>
+                </div>
+
+                <!-- Dynamic Tag Content -->
+                <div id="tag-content" class="min-h-[400px]">
+                    <!-- Content injected by JS -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-container" class="hidden fixed inset-0 z-[100] modal-overlay flex items-center justify-center p-4">
+        <div class="bg-slate-800 w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-700 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-4 lg:px-6 py-4 border-b border-slate-700 flex justify-between items-center bg-slate-900/50">
+                <h3 id="modal-title" class="text-base lg:text-lg font-bold">Add New Entry</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x"></i></button>
+            </div>
+            <div id="modal-body" class="p-4 lg:p-6 overflow-y-auto custom-scroll flex-1">
+                <!-- Form fields injected here -->
+            </div>
+            <div class="px-4 lg:px-6 py-4 bg-slate-900/50 flex justify-end space-x-3 shrink-0">
+                <button onclick="closeModal()" class="px-4 py-2 text-sm text-slate-400 hover:text-white">Cancel</button>
+                <button onclick="saveEntry()" class="px-4 lg:px-6 py-2 text-sm bg-red-600 hover:bg-red-700 rounded-lg font-bold">Save Record</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentSection = 'dashboard';
+        let currentTag = 'customers';
+        
+        // Data Objects
+        const data = {
+            customers: [
+                { id: 1, name: "Aariz Khan", contact: "0300-1234567", email: "aariz@gmail.com", location: "Lahore", type: "Retail" },
+                { id: 2, name: "Bisma Ahmed", contact: "0321-9876543", email: "bisma@outlook.com", location: "Karachi", type: "Wholesale" },
+                { id: 3, name: "Zayan Bukhari", contact: "0333-5554443", email: "zayan@trendz.pk", location: "Islamabad", type: "VIP" }
+            ],
+            suppliers: [
+                { id: 1, name: "Global Gem Imports", contact: "021-3456789", category: "Jewelry", location: "Thailand" },
+                { id: 2, name: "Essence Labs France", contact: "+33-1-23-45", category: "Perfumes", location: "Grasse, France" }
+            ],
+            banks: [
+                { name: "HBL Bank", code: "HBL", logo: "🏛️", color: "bg-emerald-700" },
+                { name: "Meezan Bank", code: "MEZN", logo: "🌙", color: "bg-amber-700" },
+                { name: "Alfalah Bank", code: "BAFL", logo: "🔴", color: "bg-red-800" },
+                { name: "SCB Bank", code: "SCB", logo: "🔷", color: "bg-blue-800" }
+            ],
+            payroll: [
+                { id: 1, name: "Ali Raza", role: "Manager", salary: "75,000", status: "Active" },
+                { id: 2, name: "Sana Malik", role: "Designer", salary: "120,000", status: "Active" }
+            ],
+            expenses: [
+                { id: 1, head: "Rent - Outlet", amount: "150,000", date: "2023-10-01" },
+                { id: 2, head: "Marketing", amount: "45,000", date: "2023-10-05" },
+                { id: 3, head: "Electricity", amount: "22,000", date: "2023-10-10" }
+            ]
+        };
+
+        const expenseHeads = ["Rent", "Electricity", "Marketing", "Salaries", "Imports", "Packaging", "Courier"];
+
+        // Sidebar Toggle for Mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('main-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // Safe Lucide initialization helper
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // Initialization
+        window.onload = () => {
+            refreshIcons();
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            initCharts();
+            renderTagContent();
+        };
+
+        function showSection(sectionId) {
+            document.querySelectorAll('[id^="section-"]').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`section-${sectionId}`).classList.remove('hidden');
+            document.getElementById(`nav-${sectionId}`).classList.add('active');
+            currentSection = sectionId;
+
+            // Close sidebar on mobile after selection
+            if (window.innerWidth < 1024) toggleSidebar();
+        }
+
+        function switchTag(tagId) {
+            document.querySelectorAll('.tag-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tag-${tagId}`).classList.add('active');
+            currentTag = tagId;
+            renderTagContent();
+        }
+
+        function renderTagContent() {
+            const container = document.getElementById('tag-content');
+            let html = '';
+
+            switch(currentTag) {
+                case 'customers':
+                    html = `
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                            <div class="flex flex-1 w-full sm:w-auto space-x-2">
+                                <input type="text" placeholder="Search..." class="flex-1 sm:flex-none bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-red-500">
+                                <select class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-sm"><option>Filter</option></select>
+                            </div>
+                            <button onclick="openEntryModal('Customer')" class="w-full sm:w-auto bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg text-sm font-bold flex items-center justify-center">
+                                <i data-lucide="plus" class="w-4 h-4 mr-2"></i> New Customer
+                            </button>
+                        </div>
+                        <div class="card p-0 overflow-x-auto custom-scroll">
+                            <table class="w-full text-left text-sm min-w-[600px]">
+                                <thead class="bg-slate-700/50 text-slate-300">
+                                    <tr>
+                                        <th class="p-4">Name</th>
+                                        <th class="p-4">Contact</th>
+                                        <th class="p-4">Location</th>
+                                        <th class="p-4 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-700">
+                                    ${data.customers.sort((a,b) => a.name.localeCompare(b.name)).map(c => `
+                                        <tr class="hover:bg-slate-800/50 transition">
+                                            <td class="p-4 font-semibold">${c.name}</td>
+                                            <td class="p-4 text-slate-400">
+                                                <div class="text-xs">${c.contact}</div>
+                                                <div class="text-[10px] text-slate-500">${c.email}</div>
+                                            </td>
+                                            <td class="p-4 text-slate-400">${c.location}</td>
+                                            <td class="p-4 text-right"><button class="text-blue-400 hover:underline">Edit</button></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    break;
+                
+                case 'banks':
+                    html = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
+                            ${data.banks.map(bank => `
+                                <div class="card bank-card cursor-pointer flex flex-col items-center text-center space-y-3">
+                                    <div class="text-3xl p-4 ${bank.color} rounded-full w-16 h-16 flex items-center justify-center shadow-lg">${bank.logo}</div>
+                                    <div>
+                                        <h4 class="font-bold">${bank.name}</h4>
+                                        <p class="text-[10px] text-slate-500">Business Account</p>
+                                    </div>
+                                    <div class="w-full pt-3 border-t border-slate-700 text-left">
+                                        <p class="text-[9px] text-slate-500 uppercase font-bold">Title</p>
+                                        <p class="text-xs truncate">trendZ. PVT LTD</p>
+                                        <p class="text-[9px] text-slate-500 uppercase font-bold mt-1">A/C #</p>
+                                        <p class="text-xs font-mono">0042...9101</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+
+                case 'payroll':
+                    html = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${data.payroll.map(emp => `
+                                <div class="card flex justify-between items-center">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center font-bold">${emp.name.charAt(0)}</div>
+                                        <div>
+                                            <p class="font-bold text-sm">${emp.name}</p>
+                                            <p class="text-[10px] text-slate-400">${emp.role}</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm font-bold text-emerald-400">₨ ${emp.salary}</p>
+                                        <span class="text-[9px] px-2 py-0.5 bg-emerald-500/10 text-emerald-500 rounded">Paid</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+
+                case 'expenses':
+                    html = `
+                        <div class="card p-0 overflow-x-auto custom-scroll">
+                            <table class="w-full text-left text-sm min-w-[500px]">
+                                <thead class="bg-slate-700/50">
+                                    <tr>
+                                        <th class="p-4">Head</th>
+                                        <th class="p-4">Date</th>
+                                        <th class="p-4 text-right">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.expenses.map(exp => `
+                                        <tr class="border-t border-slate-700">
+                                            <td class="p-4 font-semibold text-xs lg:text-sm">${exp.head}</td>
+                                            <td class="p-4 text-[10px] lg:text-xs text-slate-400">${exp.date}</td>
+                                            <td class="p-4 text-right font-bold text-red-400">₨ ${exp.amount}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    break;
+
+                default:
+                    html = `<div class="card text-center py-20 text-slate-500">Selection Coming Soon</div>`;
+            }
+
+            container.innerHTML = html;
+            refreshIcons();
+        }
+
+        // Modal Logic
+        function openEntryModal(title) {
+            const container = document.getElementById('modal-container');
+            const body = document.getElementById('modal-body');
+            document.getElementById('modal-title').innerText = `New ${title} Entry`;
+            
+            let formFields = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="text-[10px] text-slate-400 block mb-1">Business/Personal Name</label>
+                        <input type="text" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm outline-none focus:border-red-500">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 block mb-1">Contact No.</label>
+                        <input type="text" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 block mb-1">WhatsApp</label>
+                        <input type="text" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="text-[10px] text-slate-400 block mb-1">Address / Notes</label>
+                        <textarea class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm outline-none" rows="2"></textarea>
+                    </div>
+                </div>
+            `;
+            body.innerHTML = formFields;
+            container.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').classList.add('hidden');
+        }
+
+        function saveEntry() {
+            closeModal();
+            const notification = document.createElement('div');
+            notification.className = "fixed bottom-4 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-4 bg-emerald-600 text-white px-6 py-3 rounded-lg shadow-xl z-[200] text-sm font-bold";
+            notification.innerText = "✓ Record Saved Successfully";
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Charts
+        let charts = {};
+        function initCharts() {
+            // Destroy existing charts if window resized
+            Object.values(charts).forEach(c => c.destroy());
+
+            const revCtx = document.getElementById('revenueChart').getContext('2d');
+            charts.rev = new Chart(revCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [
+                        { label: 'Rev', data: [65, 59, 80, 81, 56, 95], borderColor: '#10b981', tension: 0.4, fill: true, backgroundColor: 'rgba(16, 185, 129, 0.1)' },
+                        { label: 'Exp', data: [40, 48, 40, 52, 45, 50], borderColor: '#ef4444', tension: 0.4 }
+                    ]
+                },
+                options: { 
+                    maintainAspectRatio: false,
+                    responsive: true, 
+                    plugins: { legend: { display: false } },
+                    scales: { 
+                        y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    }
+                }
+            });
+
+            const distCtx = document.getElementById('distributionChart').getContext('2d');
+            charts.dist = new Chart(distCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Jewelry', 'Perfumes', 'Misc'],
+                    datasets: [{
+                        data: [55, 35, 10],
+                        backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: { 
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { color: '#94a3b8', font: { size: 10 }, boxWidth: 10 } 
+                        } 
+                    }
+                }
+            });
+        }
+
+        // Re-init charts on resize to maintain layout
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(initCharts, 250);
+        });
+    </script>
+</body>
+</html>
